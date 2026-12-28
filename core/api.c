@@ -25,6 +25,7 @@
  *   POST /api/previous?id=0x...          go back to the version that was kept when a new one took its place
  *   POST /api/shown                      the screen has come up: an updated Store is not on trial any more
  *   POST /api/uninstall?id=0x...         remove an app the Store installed
+ *   POST /api/leave                      remove Homebrew itself, once no app that it installed is left
  *   POST /api/allow?on=1|0               permit outgoing web connections in the unit's firewall, or stop
  *   POST /api/ihu?version=3.2            which IHU it is, where the hardware leaves two open
  *   POST /api/ihu-any?on=1|0             let apps for other IHU versions in, or not
@@ -209,7 +210,8 @@ static void handle(int s)
   else if (st_eq(path, "/api/uninstall")) {
     if (!query(q, "id", arg, sizeof arg) || !st_parse_u32(arg, &id)) result(&out, "No app given.");
     else result(&out, store_start_uninstall(id) ? "Another job is running." : 0);
-  } else if (st_eq(path, "/api/autostart")) {
+  } else if (st_eq(path, "/api/leave")) result(&out, leave_start());
+  else if (st_eq(path, "/api/autostart")) {
     if (!query(q, "id", arg, sizeof arg) || !st_parse_u32(arg, &id)) result(&out, "No app given.");
     else result(&out, autostart_set(id));
   } else if (st_eq(path, "/api/allow")) {

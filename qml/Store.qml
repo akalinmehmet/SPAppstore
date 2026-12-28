@@ -143,6 +143,7 @@ Rectangle {
                     if (!progress.visible || !progress.running) progress.start(jobTitle(s.job))
                     else progress.title = jobTitle(s.job)
                     progress.selfUpdate = s.job.kind === "selfupdate"
+                    progress.leaving = s.job.kind === "leave"
                     progress.phase = s.job.phase; progress.done = s.job.done; progress.total = s.job.total
                 }
             } else if (seenJob) {
@@ -168,6 +169,7 @@ Rectangle {
                 if (s.job.kind === "uninstall" && !shown) outcome = { "title": jobTitle(s.job, true), "count": "", "part": 1, "failed": false,
                     "detail": s.job.live ? "No restart is needed." : "It disappears after the next restart of the unit." }
             }
+            if (first && s.stayed) tell("Homebrew is still here", "The unit was asked to remove it and did not. Restart the unit and try again.")
             if (channelLook && !s.job.running) { channelLook = false; offerChannel(s) }
             // the service is another version than a moment ago: an update of the Store went in
             if (seenVersion !== "" && s.version !== seenVersion) {
@@ -444,6 +446,7 @@ Rectangle {
     function jobTitle(j, over) {
         if (j.kind === "selfupdate" && goingTo !== "") return over ? (j.error !== "" ? "Homebrew was not changed" : "Homebrew " + goingTo + " is ready") : "Changing Homebrew to " + goingTo
         if (j.kind === "selfupdate") return over ? (j.error !== "" ? "Homebrew was not updated" : st.restartNeeded ? "Homebrew is updated" : "Update downloaded") : "Updating Homebrew"
+        if (j.kind === "leave") return over ? "Homebrew was not removed" : "Removing Homebrew"       // when it was, nobody is there to say so
         var name = j.app !== "" ? j.app : "The app"
         if (j.kind === "uninstall") return over ? (j.error !== "" ? name + " was not removed" : name + " removed") : "Uninstalling " + name
         return over ? (j.error !== "" ? name + " was not installed" : name + " installed") : "Installing " + name

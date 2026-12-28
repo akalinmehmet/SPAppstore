@@ -8,6 +8,7 @@ void app_root(char *out, u32 cap, u32 id);
 void icon_path(char *out, u32 cap, const char *kind, u32 id);  /* kind: "APPICON" or "OTAICON" */
 void save_repos(void);
 void save_installed(void);
+void own_icons(void);                                          /* the Store's own launcher icons, when missing or changed */
 
 /* jobs.c */
 u32 job_begin(const char *kind, const char *app);              /* its number; 0: another job is running. A refresh gives way */
@@ -106,6 +107,10 @@ void manifest_back(const char *path);
 #define FROM_KEPT 2
 int store_start_install_from(const st_app *app, const char *repo, int from, int replace);
 int store_start_selfupdate_from(const st_app *app, int from);
+
+/* leave.c */
+void leave_load(void);
+int leave_stayed(void);                                        /* the unit was asked to remove Homebrew the last time, and did not */
 
 /* previous.c */
 int previous_pack(u32 id);                                     /* packs the installed version; it counts only after ... */

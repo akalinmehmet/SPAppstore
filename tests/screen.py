@@ -81,6 +81,8 @@ class Service(http.server.BaseHTTPRequestHandler):
         if self.path.startswith("/api/refresh"):
             svc["looks"] += 1
             svc.update(kind="refresh", until=time.time() + svc.get("long", 0.4))
+        if self.path == "/api/leave":
+            svc.update(kind="leave", phase="removing", until=time.time() + 60)
         if self.path.startswith("/api/uninstall"):
             if "refuses" in svc:
                 self.answer({"ok": False, "error": svc["refuses"]})
@@ -128,7 +130,7 @@ class Service(http.server.BaseHTTPRequestHandler):
             return
         bad = svc["offline"]
         self.answer({
-            "version": svc["version"], "ihu": "3.2", "ihuCan": svc["can"], "board": "revision 5, structure 0x00010000", "ihuAny": svc["any"], "addAsk": svc.get("ask", True), "installAsk": svc.get("ask-install", True), "uninstallAsk": svc.get("ask-uninstall", True), "logDays": svc.get("log-days", 30), "details": svc.get("details", False), "telemetry": svc.get("telemetry"), "notify": svc.get("notify", TELLS), "autoAdd": svc.get("auto-add", False), "background": svc.get("background", {"state": "off", "running": False, "step": "", "note": "", "off": "", "last": "", "stick": ""}), "freeMb": 1, "autostart": svc.get("auto", "0x00000000"), "restartNeeded": False, "allowed": True,
+            "version": svc["version"], "ihu": "3.2", "ihuCan": svc["can"], "board": "revision 5, structure 0x00010000", "ihuAny": svc["any"], "addAsk": svc.get("ask", True), "installAsk": svc.get("ask-install", True), "uninstallAsk": svc.get("ask-uninstall", True), "logDays": svc.get("log-days", 30), "details": svc.get("details", False), "canLeave": True, "stayed": svc.get("stayed", False), "telemetry": svc.get("telemetry"), "notify": svc.get("notify", TELLS), "autoAdd": svc.get("auto-add", False), "background": svc.get("background", {"state": "off", "running": False, "step": "", "note": "", "off": "", "last": "", "stick": ""}), "freeMb": 1, "autostart": svc.get("auto", "0x00000000"), "restartNeeded": False, "allowed": True,
             "job": {"running": time.time() < svc["until"], "live": False, "done": svc.get("job-done", 0), "total": svc.get("job-total", 0), "kind": svc["kind"], "phase": svc.get("phase", "x"), "app": svc.get("job-app", "A"), "error": svc.get("job-error", "") if time.time() >= svc["until"] else ""},
             "update": {"source": True, "available": not bad and not svc.get("newest"), "pending": False, "size": 1, "version": "9", "error": "Cannot reach x" if bad else "", "older": svc.get("older", []), "previous": svc.get("before"),
                        "canBeta": True, "channel": svc.get("channel", ""), "channels": svc.get("channels", []), "newestCode": svc.get("newestCode", 0)},
@@ -1236,6 +1238,29 @@ def main():
         tap("After 7 days")
         wait(2)
         check("and the choice is kept", svc["posts"][n:] == ["/api/logs/keep?days=7"] and named("logDaysPage") is None, svc["posts"][n:])
+
+        # ---- Homebrew removes itself
+        tap_item("settingsIcon")
+        below()
+        n = len(svc["posts"])
+        tap("Remove")
+        check("Homebrew cannot be removed while an app is installed, and it says why", any("Uninstall the apps on the Installed tab first" in t for t in texts(plane)) and "Remove Homebrew?" not in texts(plane) and svc["posts"][n:] == [], texts(plane))
+        svc.update(installed=False)
+        wait(2)
+        below()
+        picture("settings-remove")
+        tap("Remove")
+        check("without any it asks first, and says what goes", "Remove Homebrew?" in texts(plane) and any("your list of repositories are deleted" in t for t in texts(plane)) and svc["posts"][n:] == [], texts(plane))
+        picture("remove-homebrew")
+        tap("Remove")
+        wait(2)
+        check("then it asks the service, and says that Homebrew closes", svc["posts"][n:] == ["/api/leave"] and "Removing Homebrew" in texts(plane) and any("Homebrew closes by itself" in t for t in texts(plane)), (svc["posts"][n:], texts(plane)))
+        picture("removing-homebrew")
+        svc.update(until=0)
+        wait(2)
+        tap("OK")
+        svc.update(kind="refresh", phase="x", installed=True)
+        wait(1)
         tap_item("settingsIcon")
         below()
         check("the settings show it", there("7 days"), texts(plane))

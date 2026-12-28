@@ -195,7 +195,7 @@ static void load_installed(void)
 
 /* The icons have an install file of their own, which may not have been applied:
  * the Store puts its own two launcher icons into place, when missing or changed. */
-static void own_icons(void)
+void own_icons(void)
 {
   static const char *const ICON[2][2] = { { "app_pane.png", "APPICON" }, { "icon.png", "OTAICON" } };
   char path[300], src[300], now[65], own[65];
@@ -250,6 +250,7 @@ void store_init(void)
   telemetry_load();
   if (g_st.updated) notify_updated_self();
   own_icons();
+  leave_load();
   trial_load();
   pl_log("store ready: %u repositories, %u apps installed by the Store", g_st.nrepos, g_st.ninst);
 }

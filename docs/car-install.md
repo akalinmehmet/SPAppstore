@@ -209,6 +209,20 @@ back by itself as well: see [updating.md](updating.md).
 
 Tested on a PC only (`tests/part_usb.py`, `tests/part_usbself.py`); not tried in a car yet.
 
+## Taking Homebrew off the unit
+
+For example before the car is sold. **Not tried in a car yet.** First uninstall the apps on the *Installed* tab: without Homebrew nobody
+could remove them any more. Then the gear, **Remove Homebrew** at the end of the list (`core/store/leave.c`).
+
+Homebrew asks the unit's app manager for it with the request that removes any other app ([qtarbiter.md](qtarbiter.md#removing)).
+Gone then: `\HDD3\Qt\0x000000C1` with the settings, the two launcher icons, and `\HDD3\homebrew\Store`. What stays:
+
+* the logs in `\HDD3\homebrew\logs`, of Homebrew and of other apps. **Clear cache and logs** deletes all but those that are open;
+* the version letters that the unit's software download noted for part `31667039`. To put Homebrew on again, use a VBF with later letters;
+* apps that came to the unit another way than through Homebrew.
+
+If the unit does not do it, Homebrew is still there and says so, at once or when it is opened after the next start of the unit.
+
 ## Reading back what happened
 
 The app writes two logs and copies them to the USB stick on start (into the

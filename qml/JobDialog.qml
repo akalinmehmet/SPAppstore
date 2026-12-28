@@ -17,6 +17,7 @@ Rectangle {
     property real total: 0                  // bytes of the current step; 0 = not known
     property bool running: false
     property bool selfUpdate: false         // Homebrew itself: the unit closes it on the way
+    property bool leaving: false            // Homebrew is being removed: the unit closes it for good
     property bool failed: false
     property string result: ""              // what is said when it is over
 
@@ -117,6 +118,7 @@ Rectangle {
             Text {
                 width: parent.width; visible: dlg.running; wrapMode: Text.WordWrap; color: M.text3; font.pixelSize: 20 * u
                 text: dlg.selfUpdate && dlg.phase === "handing over" ? "Homebrew closes now. Open it again in a moment."
+                    : dlg.leaving ? "Homebrew closes by itself. If this stays for more than a minute, restart the unit and look whether it is gone."
                                                                     : "Keep the unit on until this is finished."
             }
 

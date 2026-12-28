@@ -47,7 +47,7 @@ jobs:
           git clone -q https://www.bearssl.org/git/BearSSL third_party/bearssl
           git -C third_party/bearssl checkout -q "$BEARSSL"
       - id: version
-        run: python tools/ci-version.py "$GITHUB_RUN_NUMBER" "$GITHUB_REF_NAME"
+        run: python tools/ci-version.py "$((GITHUB_RUN_NUMBER + 100))" "$GITHUB_REF_NAME"
       - name: Build
         env:
           LETTERS: ${{ steps.version.outputs.letters }}
@@ -120,7 +120,7 @@ jobs:
         with:
           name: pc-service
           path: build
-      - run: python tools/ci-version.py "$GITHUB_RUN_NUMBER" "$GITHUB_REF_NAME"
+      - run: python tools/ci-version.py "$((GITHUB_RUN_NUMBER + 100))" "$GITHUB_REF_NAME"
       - name: Test the service
         run: |
           mkdir -p out
@@ -158,7 +158,7 @@ jobs:
         with:
           name: unit-programs
           path: build/pkg
-      - run: python tools/ci-version.py "$GITHUB_RUN_NUMBER" "$GITHUB_REF_NAME"
+      - run: python tools/ci-version.py "$((GITHUB_RUN_NUMBER + 100))" "$GITHUB_REF_NAME"
       - run: python tests/arm_view.py "$UNIT"
       - name: Test the service on the emulated unit
         run: |
